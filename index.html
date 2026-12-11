@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valorador Serllar</title>
+<style>
+:root{--g:#b08d0e;--g2:#e3c35a;--ink:#17140c;--cream:#f7f3e9;--line:#e4dccb;--muted:#6b6455}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+.box{max-width:880px;margin:0 auto;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.08);overflow:hidden}
+.top{background:var(--ink);color:#fff;padding:18px 26px 16px}
+.top h1{margin:0;font-size:21px;font-weight:bold}
+.top p{margin:4px 0 0;font-size:13.5px;color:#d9d2c0}
+.bar{height:6px;background:#3a3424;border-radius:3px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:20%;background:var(--g2);transition:width .35s}
+.step{display:none;padding:22px 26px 24px}
+.step.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.q{font-weight:bold;font-size:15.5px;margin:0 0 9px}
+.q small{font-weight:normal;color:var(--muted);font-size:13px}
+.grp{margin:0 0 18px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:10px 14px;font-size:14.5px;cursor:pointer;color:var(--ink);font-family:inherit;min-height:42px}
+.opt:hover{border-color:var(--g)}
+.opt.sel{background:var(--ink);border-color:var(--ink);color:#fff}
+.opt.unk{color:var(--muted);border-style:dashed}
+.opt.unk.sel{color:#fff}
+select,input[type=text],input[type=tel],input[type=email]{width:100%;font-family:inherit;font-size:15.5px;padding:12px 13px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+select:focus,input:focus{outline:none;border-color:var(--g)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}
+.btn{border:0;border-radius:8px;padding:14px 26px;font-size:15.5px;font-weight:bold;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--g);color:#fff}
+.btn.main:disabled{background:#cfc6ae;cursor:not-allowed}
+.btn.back{background:none;color:var(--muted);padding:14px 4px}
+.err{color:#c0392b;font-size:13.5px;min-height:18px;margin:6px 0 0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;margin:12px 0 4px}
+.chk input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--g)}
+.legal{font-size:11.5px;color:var(--muted);line-height:1.45;background:var(--cream);padding:10px 12px;border-radius:6px;margin:10px 0 0}
+.legal a,.chk a{color:var(--ink)}
+.lock{display:flex;gap:12px;align-items:center;background:var(--cream);border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:14px}
+.lock b{color:var(--g)}
+.res{text-align:center;padding:26px 26px 28px}
+.res .k{font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--g);font-weight:bold}
+.res .range{font-size:38px;font-weight:bold;margin:8px 0 4px;letter-spacing:-.5px}
+.res .mid{color:var(--muted);font-size:14.5px;margin:0 0 16px}
+.res .sum{display:inline-block;background:var(--cream);border-radius:8px;padding:9px 14px;font-size:13.5px;margin:0 0 18px;color:#3d382c}
+.res p{font-size:15px;line-height:1.55;max-width:600px;margin:0 auto 18px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.wa{background:#1e9e5a;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+.tel{background:var(--ink);color:#fff;text-decoration:none;display:inline-block}
+.note{font-size:12px;color:var(--muted);margin-top:22px;line-height:1.45}
+@media (max-width:560px){.top{padding:16px 18px}.step{padding:18px}.row2{grid-template-columns:1fr}.res .range{font-size:29px}.opt{padding:9px 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<div class="box">
+<div class="top">
+<h1>¿Cuánto vale tu casa?</h1>
+<p>Responde 4 preguntas rápidas · menos de 1 minuto · gratis</p>
+<div class="bar"><i id="bar"></i></div>
+</div>
+<!-- PASO 1 -->
+<div class="step on" id="s1">
+<div class="grp">
+<p class="q">¿Qué tipo de vivienda es?</p>
+<div class="opts" data-k="tipo">
+<button class="opt" data-v="piso">Piso</button>
+<button class="opt" data-v="atico">Ático</button>
+<button class="opt" data-v="duplex">Dúplex</button>
+<button class="opt" data-v="estudio">Estudio</button>
+<button class="opt" data-v="casa">Casa / Chalet</button>
+<button class="opt" data-v="adosado">Adosado</button>
+</div>
+</div>
+<div class="grp">
+<p class="q">¿Dónde está?</p>
+<select id="loc">
+<option value="">Elige la localidad…</option>
+<optgroup label="El Vendrell">
+<option value="vendrell">El Vendrell (centro)</option>
+<option value="vendrell_playa">Coma-ruga / Sant Salvador (playa)</option>
+<option value="vendrell_urb">El Vendrell (urbanizaciones)</option>
+</optgroup>
+<optgroup label="Baix Penedès y costa">
+<option value="calafell">Calafell / Segur de Calafell</option>
+<option value="cunit">Cunit</option>
+<option value="roda">Roda de Berà</option>
+<option value="creixell">Creixell</option>
+<option value="torredembarra">Torredembarra</option>
+<option value="santaoliva">Santa Oliva</option>
+<option value="albinyana">Albinyana</option>
+<option value="banyeres">Banyeres del Penedès</option>
+<option value="arboc">L'Arboç</option>
+<option value="bellvei">Bellvei</option>
+<option value="santjaume">Sant Jaume dels Domenys</option>
+<option value="tarragona">Tarragona ciudad</option>
+<option value="otra">Otra localidad de la zona</option>
+</optgroup>
+</select>
+</div>
+<p class="err" id="e1"></p>
+<div class="nav"><span></span><button class="btn main" id="n1">Siguiente</button></div>
+</div>
+<!-- PASO 2 -->
+<div class="step" id="s2">
+<div class="grp">
+<p class="q">¿Cuántos metros tiene? <small>(aproximado vale)</small></p>
+<div class="opts" data-k="m2">
+<button class="opt" data-v="45">Menos de 50 m²</button>
+<button class="opt" data-v="60">50 – 70 m²</button>
+<button class="opt" data-v="80">70 – 90 m²</button>
+<button class="opt" data-v="100">90 – 110 m²</button>
+<button class="opt" data-v="125">110 – 140 m²</button>
+<button class="opt" data-v="160">140 – 180 m²</button>
+<button class="opt" data-v="215">180 – 250 m²</button>
+<button class="opt" data-v="300">Más de 250 m²</button>
+<button class="opt unk" data-v="0">No lo sé</button>
+</div>
+</div>
+<div class="row2">
+<div class="grp">
+<p class="q">Habitaciones</p>
+<div class="opts" data-k="hab">
+<button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3</button><button class="opt" data-v="4">4</button><button class="opt" data-v="5">5 o más</button>
+</div>
+</div>
+<div class="grp">
+<p class="q">Baños</p>
+<div class="opts" data-k="ban">
+<button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3 o más</button>
+</div>
+</div>
+</div>
+<p class="err" id="e2"></p>
+<div class="nav"><button class="btn back" data-back="1">← Atrás</button><button class="btn main" id="n2">Siguiente</button></div>
+</div>
+<!-- PASO 3 -->
+<div class="step" id="s3">
+<div class="grp">
+<p class="q">¿En qué estado está?</p>
+<div class="opts" data-k="estado">
+<button class="opt" data-v="nuevo">A estrenar / reformada</button>
+<button class="opt" data-v="bueno">Buen estado</button>
+<button class="opt" data-v="reformar">Para reformar</button>
+<button class="opt unk" data-v="nose">No lo sé</button>
+</div>
+</div>
+<div class="grp">
+<p class="q">¿Qué tiene? <small>(marca todo lo que tenga)</small></p>
+<div class="opts" data-k="extras" data-multi="1">
+<button class="opt" data-v="terraza">Terraza o balcón</button>
+<button class="opt" data-v="jardin">Jardín</button>
+<button class="opt" data-v="piscina">Piscina</button>
+<button class="opt" data-v="garaje">Garaje</button>
+<button class="opt" data-v="ascensor">Ascensor</button>
+<button class="opt" data-v="mar">Vistas al mar</button>
+<button class="opt" data-v="aire">Aire acondicionado</button>
+</div>
+</div>
+<p class="err" id="e3"></p>
+<div class="nav"><button class="btn back" data-back="2">← Atrás</button><button class="btn main" id="n3">Siguiente</button></div>
+</div>
+<!-- PASO 4 -->
+<div class="step" id="s4">
+<div class="lock"><span style="font-size:22px">🔒</span><span><b>¡Ya tenemos tu valoración!</b> Dinos dónde te la enviamos y te la mostramos al momento.</span></div>
+<div class="grp"><input type="text" id="nom" placeholder="Nombre" autocomplete="name"></div>
+<div class="row2">
+<div class="grp"><input type="tel" id="tel" placeholder="Teléfono" autocomplete="tel" inputmode="tel"></div>
+<div class="grp"><input type="email" id="mail" placeholder="Email" autocomplete="email"></div>
+</div>
+<label class="chk"><input type="checkbox" id="ok"><span>Acepto que <b>Serllar Servicios Inmobiliarios</b> trate mis datos para enviarme esta valoración y <b>contactarme por teléfono, WhatsApp o email</b> para comentarla y ofrecerme sus servicios inmobiliarios. He leído la <a href="https://www.serllar.com/politica_de_privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
+<p class="legal"><b>Información básica de protección de datos.</b> Responsable: Serllar Servicios Inmobiliarios, Camí Reial, 17, 3ª, 43700 El Vendrell. Finalidad: elaborar la valoración de tu vivienda y contactarte para comentarla y ofrecerte nuestros servicios de venta o alquiler. Legitimación: tu consentimiento. Destinatarios: no se ceden datos a terceros, salvo el proveedor técnico que envía el formulario por email y las obligaciones legales. Derechos: acceso, rectificación, supresión, oposición y retirada del consentimiento en cualquier momento escribiendo a info@serllar.com.</p>
+<p class="err" id="e4"></p>
+<div class="nav"><button class="btn back" data-back="3">← Atrás</button><button class="btn main" id="n4">Ver mi valoración</button></div>
+</div>
+<!-- RESULTADO -->
+<div class="step res" id="s5">
+<div class="k">Valoración orientativa</div>
+<div class="range" id="range">—</div>
+<p class="mid" id="mid"></p>
+<div class="sum" id="sum"></div>
+<p>Es una estimación automática con precios de mercado de tu zona. Para saber <b>exactamente cuánto te pueden pagar por tu casa</b>, te hacemos una valoración real y gratuita, sin compromiso.</p>
+<div class="ctas">
+<a class="btn wa" id="wa" href="#" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>Quiero el precio exacto gratis</a>
+<a class="btn tel" href="tel:+34636979815">Llamar al 636 979 815</a>
+</div>
+<p class="note">Te llamaremos en breve desde Serllar. Valoración orientativa basada en precios medios por m² de noviembre de 2026; no sustituye a una tasación oficial.</p>
+</div>
+</div>
+<script>
+(function(){
+// Precio mediano €/m² (nov. 2026, datos de mercado por municipio): [pisos, casas]
+var P={vendrell:[1941,1748],vendrell_playa:[2180,1950],vendrell_urb:[1850,1650],calafell:[2518,1734],cunit:[2643,2039],
+roda:[2357,2109],creixell:[2256,1824],torredembarra:[2565,2152],santaoliva:[1999,2280],albinyana:[1921,1621],
+banyeres:[1555,1609],arboc:[1386,1146],bellvei:[1467,1392],santjaume:[1371,1486],tarragona:[2178,2145],otra:[1900,1700]};
+var NAMES={piso:'Piso',atico:'Ático',duplex:'Dúplex',estudio:'Estudio',casa:'Casa / Chalet',adosado:'Adosado'};
+var S={tipo:null,m2:null,hab:null,ban:null,estado:null,extras:[]};
+var cur=1;
+function $(id){return document.getElementById(id)}
+function show(n){for(var i=1;i<=5;i++)$('s'+i).classList.toggle('on',i===n);cur=n;$('bar').style.width=(n*20)+'%';}
+document.querySelectorAll('.opts').forEach(function(g){
+var k=g.getAttribute('data-k'),multi=g.hasAttribute('data-multi');
+g.addEventListener('click',function(e){
+var b=e.target.closest('.opt');if(!b)return;
+var v=b.getAttribute('data-v');
+if(multi){b.classList.toggle('sel');var i=S[k].indexOf(v);if(i<0)S[k].push(v);else S[k].splice(i,1);}
+else{g.querySelectorAll('.opt').forEach(function(o){o.classList.remove('sel')});b.classList.add('sel');S[k]=v;}
+});
+});
+document.querySelectorAll('[data-back]').forEach(function(b){b.addEventListener('click',function(){show(+b.getAttribute('data-back'))})});
+$('n1').onclick=function(){if(!S.tipo){$('e1').textContent='Elige el tipo de vivienda.';return}if(!$('loc').value){$('e1').textContent='Elige la localidad.';return}$('e1').textContent='';show(2)};
+$('n2').onclick=function(){if(S.m2===null){$('e2').textContent='Elige los metros (o "No lo sé").';return}if(!S.hab){$('e2').textContent='Elige las habitaciones.';return}if(!S.ban){$('e2').textContent='Elige los baños.';return}$('e2').textContent='';show(3)};
+$('n3').onclick=function(){if(!S.estado){$('e3').textContent='Elige el estado (o "No lo sé").';return}$('e3').textContent='';show(4)};
+function calc(){
+var loc=$('loc').value,casa=(S.tipo==='casa'||S.tipo==='adosado');
+var base=P[loc][casa?1:0];
+var m2=+S.m2,hab=+S.hab,ban=+S.ban,aprox=false;
+if(!m2){aprox=true;m2=({1:52,2:70,3:88,4:115,5:150})[hab]||85;if(casa)m2=Math.round(m2*1.35);if(S.tipo==='estudio')m2=40;}
+var f=1;
+if(S.tipo==='atico')f*=1.08; if(S.tipo==='duplex')f*=1.03; if(S.tipo==='adosado')f*=0.97; if(S.tipo==='estudio')f*=1.04;
+if(m2<50)f*=1.07; else if(m2>250)f*=0.88; else if(m2>180)f*=0.93;
+f*=({nuevo:1.10,bueno:1.0,reformar:0.80,nose:0.97})[S.estado];
+var ex=S.extras;
+if(ex.indexOf('terraza')>=0)f*=1.03; if(ex.indexOf('jardin')>=0)f*=casa?1.03:1.05;
+if(ex.indexOf('piscina')>=0)f*=casa?1.06:1.03; if(ex.indexOf('mar')>=0)f*=1.08; if(ex.indexOf('aire')>=0)f*=1.01;
+if(!casa){ if(ex.indexOf('ascensor')<0 && S.tipo!=='estudio')f*=0.96; }
+if(ban>=2&&hab<=3)f*=1.02; if(ban>=3)f*=1.02;
+var v=base*m2*f; if(ex.indexOf('garaje')>=0)v+=casa?6000:12000;
+var spread=aprox?0.12:0.08;
+var r=function(x){return Math.round(x/5000)*5000};
+return {lo:r(v*(1-spread)),hi:r(v*(1+spread)),mid:r(v),m2:m2,aprox:aprox};
+}
+function eur(n){return n.toLocaleString('es-ES')+' €'}
+function locName(){var o=$('loc').options[$('loc').selectedIndex];return o?o.text:''}
+$('n4').onclick=function(){
+var nom=$('nom').value.trim(),tel=$('tel').value.replace(/[\s.-]/g,''),mail=$('mail').value.trim();
+if(nom.length<2){$('e4').textContent='Escribe tu nombre.';return}
+if(!/^(\+?34)?[6789]\d{8}$/.test(tel)){$('e4').textContent='Escribe un teléfono válido (9 cifras).';return}
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)){$('e4').textContent='Escribe un email válido.';return}
+if(!$('ok').checked){$('e4').textContent='Para ver tu valoración tienes que aceptar que te contactemos.';return}
+$('e4').textContent='';
+var R=calc(),ex=S.extras.length?S.extras.join(', '):'ninguno';
+var resumen=NAMES[S.tipo]+' en '+locName()+' · '+(R.aprox?'≈'+R.m2+' m² (no sabe los metros)':R.m2+' m² aprox.')+' · '+S.hab+' hab. · '+S.ban+' baño'+(S.ban>1?'s':'');
+var d=new URLSearchParams();
+d.append('_subject','Nueva valoración web: '+NAMES[S.tipo]+' en '+locName());
+d.append('_captcha','false'); d.append('_template','table');
+d.append('Nombre',nom); d.append('Teléfono',tel); d.append('Email',mail);
+d.append('Tipo',NAMES[S.tipo]); d.append('Localidad',locName());
+d.append('Metros',R.aprox?'No lo sabe (estimado '+R.m2+' m²)':String(R.m2)+' m² aprox.');
+d.append('Habitaciones',S.hab); d.append('Baños',S.ban); d.append('Estado',S.estado); d.append('Extras',ex);
+d.append('Valoración mostrada',eur(R.lo)+' – '+eur(R.hi));
+d.append('Consentimiento','Sí: acepta ser contactado por teléfono, WhatsApp o email ('+new Date().toLocaleString('es-ES')+')');
+$('n4').disabled=true;$('n4').textContent='Calculando…';
+try{fetch('https://formsubmit.co/ajax/info@serllar.com',{method:'POST',mode:'no-cors',body:d}).catch(function(){});}catch(e){}
+setTimeout(function(){
+$('range').textContent=eur(R.lo)+' – '+eur(R.hi);
+$('mid').textContent='Valor medio estimado: '+eur(R.mid);
+$('sum').textContent=resumen;
+var msg='Hola, soy '+nom+'. He hecho la valoración online de mi '+NAMES[S.tipo].toLowerCase()+' en '+locName()+' ('+(R.aprox?'no sé los metros':R.m2+' m²')+', '+S.hab+' hab.) y me sale entre '+eur(R.lo)+' y '+eur(R.hi)+'. Me gustaría saber el precio exacto.';
+$('wa').href='https://wa.me/34636979815?text='+encodeURIComponent(msg);
+show(5);
+},900);
+};
+})();
+</script>
+</body>
+</html>
